@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10130f" />
+  <meta name="description" content="A personal 5-day weight-training and weight-gain nutrition dashboard." />
+  <title>My Fitness Journey | Training & Nutrition Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d100d;
+      --panel: #151a15;
+      --panel-2: #1b211b;
+      --panel-3: #222a22;
+      --line: rgba(255,255,255,.075);
+      --line-strong: rgba(255,255,255,.13);
+      --text: #f3f6f1;
+      --muted: #9ba69a;
+      --muted-2: #728071;
+      --green: #c5f36b;
+      --green-2: #a7dc45;
+      --green-soft: rgba(197,243,107,.12);
+      --orange: #ffbd70;
+      --orange-soft: rgba(255,189,112,.12);
+      --red: #ff8f86;
+      --shadow: 0 22px 60px rgba(0,0,0,.25);
+      --radius: 22px;
+      --sidebar: 250px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 80% -10%, rgba(130,164,70,.12), transparent 30%), var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .app-shell { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 30;
+      width: var(--sidebar); padding: 28px 18px;
+      display: flex; flex-direction: column;
+      background: rgba(15,19,15,.96); border-right: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 2px 12px 32px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--green); color: #10150b; font-size: 20px; font-weight: 900; box-shadow: 0 8px 26px rgba(197,243,107,.17); }
+    .brand-name { font: 800 15px/1.1 Manrope,sans-serif; letter-spacing: .13em; }
+    .brand-sub { display: block; color: var(--muted-2); font-size: 9px; letter-spacing: .22em; margin-top: 5px; }
+    .nav-label { color: #677266; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 0 13px 12px; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-link { display: flex; align-items: center; gap: 13px; color: #a8b2a5; padding: 12px 13px; border-radius: 13px; transition: .2s ease; font-weight: 600; font-size: 13px; }
+    .nav-link:hover, .nav-link.active { background: var(--green-soft); color: var(--green); }
+    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
+    .sidebar-bottom { margin-top: auto; }
+    .sidebar-note { padding: 16px; background: linear-gradient(145deg, rgba(197,243,107,.12), rgba(197,243,107,.035)); border: 1px solid rgba(197,243,107,.16); border-radius: 17px; }
+    .sidebar-note strong { display: block; font: 700 12px Manrope,sans-serif; margin-bottom: 5px; }
+    .sidebar-note p { margin: 0; color: #a6b19f; font-size: 11px; line-height: 1.55; }
+    .sidebar-foot { padding: 18px 12px 0; color: #657064; font-size: 10px; letter-spacing: .08em; }
+    .main { margin-left: var(--sidebar); padding: 25px 42px 70px; max-width: 1720px; }
+    .topbar { height: 46px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb b { color: var(--text); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn, .print-btn { border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); border-radius: 12px; padding: 10px 14px; transition: .2s ease; }
+    .icon-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 17px; }
+    .print-btn { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 12px; }
+    .icon-btn:hover, .print-btn:hover { border-color: rgba(197,243,107,.5); color: var(--green); transform: translateY(-1px); }
+    .mobile-menu { display: none; }
+    .hero {
+      position: relative; overflow: hidden; min-height: 282px; padding: 38px 42px;
+      display: grid; grid-template-columns: minmax(0,1fr) 300px; align-items: center; gap: 24px;
+      border: 1px solid rgba(197,243,107,.18); border-radius: 28px;
+      background: linear-gradient(115deg, #1b2516 0%, #172016 48%, #121713 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::before { content: ''; position: absolute; width: 430px; height: 430px; border-radius: 50%; right: 150px; top: -270px; border: 1px solid rgba(197,243,107,.12); box-shadow: 0 0 0 32px rgba(197,243,107,.025), 0 0 0 66px rgba(197,243,107,.02); }
+    .hero::after { content: ''; position: absolute; width: 280px; height: 280px; right: -70px; bottom: -170px; border-radius: 50%; background: rgba(197,243,107,.09); filter: blur(30px); }
+    .hero-copy, .hero-side { position: relative; z-index: 1; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--green); }
+    h1,h2,h3,h4,p { margin-top: 0; }
+    h1 { margin: 14px 0 8px; font: 800 clamp(32px,4.3vw,55px)/1.04 Manrope,sans-serif; letter-spacing: -.055em; max-width: 620px; }
+    h1 span { color: var(--green); }
+    .hero-sub { color: #b3beb0; font-size: 14px; margin: 0 0 26px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 9px; }
+    .hero-tag { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09); border-radius: 30px; padding: 8px 12px; color: #d4ddd0; font-size: 11px; font-weight: 600; }
+    .hero-tag b { color: var(--green); margin-right: 5px; }
+    .hero-side { padding: 21px; background: rgba(6,10,6,.36); border: 1px solid rgba(255,255,255,.09); border-radius: 20px; backdrop-filter: blur(12px); }
+    .goal-top { display: flex; justify-content: space-between; align-items: center; color: #aab6a5; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+    .goal-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--green); display: grid; place-items: center; color: #15200b; font-size: 18px; }
+    .goal-title { font: 800 25px Manrope,sans-serif; margin: 11px 0 3px; letter-spacing: -.04em; }
+    .goal-desc { color: #96a391; font-size: 11px; margin-bottom: 18px; }
+    .goal-divider { height: 1px; background: var(--line-strong); margin-bottom: 14px; }
+    .goal-bottom { display: flex; justify-content: space-between; align-items: center; color: #aab5a6; font-size: 11px; }
+    .goal-bottom strong { color: var(--green); font: 800 20px Manrope,sans-serif; }
+    .section { margin-top: 43px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .section-kicker { color: var(--green); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .17em; margin-bottom: 6px; }
+    .section-title { font: 800 23px/1.2 Manrope,sans-serif; letter-spacing: -.04em; margin: 0; }
+    .section-desc { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .text-link { color: var(--green); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; }
+    .stat-card { background: linear-gradient(150deg, #1a211a, #141914); border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-height: 132px; transition: .2s ease; }
+    .stat-card:hover { border-color: rgba(197,243,107,.25); transform: translateY(-2px); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stat-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: rgba(197,243,107,.1); color: var(--green); font-size: 16px; }
+    .stat-value { font: 800 23px Manrope,sans-serif; margin: 14px 0 3px; letter-spacing: -.04em; }
+    .stat-note { color: #82907e; font-size: 10px; }
+    .split-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+    .split-card { position: relative; min-height: 138px; padding: 17px 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; text-align: left; color: var(--text); transition: .2s ease; }
+    .split-card:hover { border-color: rgba(197,243,107,.5); background: #1a2118; transform: translateY(-3px); }
+    .split-day { color: var(--green); font: 800 10px Manrope,sans-serif; letter-spacing: .16em; }
+    .split-icon { position: absolute; right: 14px; top: 13px; font-size: 21px; opacity: .9; }
+    .split-name { display: block; margin-top: 26px; font: 700 13px/1.35 Manrope,sans-serif; }
+    .split-arrow { display: block; color: #697567; font-size: 10px; margin-top: 7px; }
+    .guideline-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .guideline { display: flex; gap: 13px; align-items: start; padding: 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .guideline-icon { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--green-soft); color: var(--green); }
+    .guideline strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .guideline p { margin: 0; color: var(--muted); font-size: 11px; }
+    .workout-wrap { padding: 22px; border-radius: 24px; background: linear-gradient(145deg, #171d17, #121712); border: 1px solid var(--line); }
+    .day-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .day-tab { padding: 9px 14px; border-radius: 11px; border: 1px solid var(--line-strong); background: #151a15; color: #98a393; font-size: 11px; font-weight: 700; transition: .18s ease; }
+    .day-tab:hover { color: var(--text); border-color: rgba(197,243,107,.4); }
+    .day-tab.active { color: #11170b; border-color: var(--green); background: var(--green); }
+    .day-panel { display: none; }
+    .day-panel.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .day-summary { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 18px 18px 20px; border-radius: 16px; background: linear-gradient(110deg, rgba(197,243,107,.10), rgba(197,243,107,.025)); border: 1px solid rgba(197,243,107,.13); margin-bottom: 17px; }
+    .day-summary .day-number { color: var(--green); font: 800 10px Manrope,sans-serif; letter-spacing: .17em; text-transform: uppercase; }
+    .day-summary h3 { margin: 4px 0 0; font: 800 21px Manrope,sans-serif; letter-spacing: -.04em; }
+    .progress-wrap { min-width: 155px; text-align: right; }
+    .progress-count { color: var(--green); font: 800 16px Manrope,sans-serif; }
+    .progress-caption { color: var(--muted); font-size: 10px; }
+    .progress-track { height: 5px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; border-radius: inherit; transition: width .25s ease; }
+    .exercise-list { display: grid; gap: 10px; }
+    .exercise-card { display: grid; grid-template-columns: minmax(180px,1fr) 110px 110px minmax(220px,1.3fr) 34px; align-items: center; gap: 12px; background: #1a201a; border: 1px solid var(--line); border-radius: 15px; padding: 13px 15px; transition: .18s ease; }
+    .exercise-card:hover { border-color: rgba(255,255,255,.15); }
+    .exercise-card.is-done { opacity: .64; }
+    .exercise-card.is-done .exercise-name { text-decoration: line-through; color: #9ba596; }
+    .exercise-main { min-width: 0; }
+    .exercise-name { font: 700 13px/1.35 Manrope,sans-serif; margin: 0 0 4px; }
+    .exercise-meta { color: var(--muted); font-size: 10px; }
+    .metric-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #242c23; border: 1px solid rgba(255,255,255,.045); border-radius: 11px; min-height: 50px; }
+    .metric-chip b { color: var(--green); font: 800 15px Manrope,sans-serif; line-height: 1.2; }
+    .metric-chip span { margin-top: 3px; color: #859180; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; }
+    .exercise-visual { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .thumbs { display: flex; gap: 5px; flex: 0 0 auto; }
+    .thumb { position: relative; width: 47px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; overflow: hidden; background: #0f130f; }
+    .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .thumb:hover { border-color: var(--green); }
+    .visual-note { color: #879283; font-size: 9px; line-height: 1.35; }
+    .visual-note strong { display: block; color: #b7c1b2; font-size: 9px; margin-bottom: 2px; }
+    .visual-missing { color: #869081; font-size: 10px; line-height: 1.4; }
+    .visual-missing b { display: inline-block; margin-right: 4px; color: var(--orange); }
+    .done-check { appearance: none; width: 21px; height: 21px; border: 1px solid #65715e; border-radius: 7px; background: #121712; display: grid; place-items: center; transition: .18s ease; }
+    .done-check:checked { background: var(--green); border-color: var(--green); }
+    .done-check:checked::after { content: '✓'; color: #14200c; font-size: 13px; font-weight: 900; }
+    .trainer-flag { display: inline-block; margin-top: 5px; color: var(--orange); font-size: 9px; font-weight: 700; }
+    .workout-reminder { display: flex; align-items: center; gap: 10px; padding: 12px 15px; margin-top: 16px; border-radius: 12px; background: var(--orange-soft); border: 1px solid rgba(255,189,112,.17); color: #e9bd8d; font-size: 11px; font-weight: 700; }
+    .meal-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+    .meal-card { position: relative; overflow: hidden; background: linear-gradient(155deg, #1b221b, #141914); border: 1px solid var(--line); border-radius: 18px; padding: 17px; min-height: 235px; }
+    .meal-card::after { content: ''; position: absolute; right: -28px; top: -35px; width: 100px; height: 100px; border-radius: 50%; background: rgba(197,243,107,.05); }
+    .meal-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+    .meal-num { color: var(--green); font: 800 10px Manrope,sans-serif; letter-spacing: .15em; }
+    .meal-emoji { font-size: 22px; }
+    .meal-name { font: 800 14px Manrope,sans-serif; margin: 17px 0 12px; }
+    .meal-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .meal-items li { display: flex; gap: 8px; color: #c0c9bc; font-size: 11px; line-height: 1.4; }
+    .meal-items li::before { content: '•'; color: var(--green); font-weight: 900; }
+    .meal-note { color: #e4b77e; font-size: 9px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 9px; }
+    .meal-tag { display: inline-flex; align-items: center; gap: 5px; color: #151b0e; background: var(--green); padding: 5px 8px; border-radius: 30px; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; margin-top: 10px; }
+    .nutrition-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
+    .macro-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 19px; }
+    .macro-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .macro-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--green-soft); color: var(--green); font-size: 17px; }
+    .macro-value { font: 800 25px Manrope,sans-serif; letter-spacing: -.05em; margin: 15px 0 2px; }
+    .macro-unit { color: #8c9887; font-size: 11px; }
+    .macro-range { margin-top: 13px; height: 5px; border-radius: 8px; overflow: hidden; background: #2a3228; }
+    .macro-range span { display: block; height: 100%; width: 78%; background: var(--green); border-radius: inherit; opacity: .8; }
+    .macro-range.protein span { width: 68%; }
+    .macro-range.carbs span { width: 86%; }
+    .macro-range.fat span { width: 58%; }
+    .nutrition-footnote { color: var(--muted); font-size: 10px; margin: 13px 0 0; }
+    .source-note { margin-top: 20px; padding: 13px 15px; color: #859081; background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 13px; font-size: 10px; line-height: 1.5; }
+    .source-note a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    .footer { border-top: 1px solid var(--line); margin-top: 44px; padding-top: 20px; display: flex; justify-content: space-between; gap: 14px; color: #6f7a6b; font-size: 10px; }
+    .footer strong { color: #9aa595; }
+    .to-top { position: fixed; right: 24px; bottom: 24px; z-index: 20; width: 43px; height: 43px; display: grid; place-items: center; background: var(--green); color: #10170b; border: none; border-radius: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s ease; font-size: 18px; font-weight: 900; }
+    .to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 22px; background: rgba(0,0,0,.84); backdrop-filter: blur(10px); }
+    .modal.open { display: grid; }
+    .modal-panel { width: min(960px,100%); position: relative; background: #151b15; border: 1px solid var(--line-strong); border-radius: 20px; padding: 17px; box-shadow: 0 25px 80px rgba(0,0,0,.5); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 3px 13px; }
+    .modal-title { font: 800 14px Manrope,sans-serif; }
+    .modal-counter { color: var(--muted); font-size: 10px; }
+    .modal-image-wrap { background: #080a08; border-radius: 13px; overflow: hidden; min-height: 260px; display: grid; place-items: center; }
+    .modal-image { display: block; max-width: 100%; max-height: 72vh; object-fit: contain; }
+    .modal-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 13px; }
+    .modal-controls button { border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 13px; color: var(--text); background: #202720; font-size: 11px; font-weight: 700; }
+    .modal-controls button:hover { border-color: var(--green); color: var(--green); }
+    .modal-close { border: 0 !important; background: transparent !important; color: #b8c2b3 !important; font-size: 20px !important; padding: 0 8px !important; }
+    .mobile-overlay { display: none; }
+    @media (max-width: 1200px) {
+      :root { --sidebar: 220px; }
+      .main { padding: 22px 26px 60px; }
+      .hero { padding: 32px; grid-template-columns: minmax(0,1fr) 260px; }
+      .split-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+      .exercise-card { grid-template-columns: minmax(150px,1fr) 82px 96px minmax(180px,1.1fr) 30px; gap: 8px; padding: 12px; }
+      .thumb { width: 41px; height: 40px; }
+      .meal-card { padding: 14px; }
+    }
+    @media (max-width: 980px) {
+      :root { --sidebar: 0px; }
+      .sidebar { width: 265px; transform: translateX(-100%); transition: transform .25s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-overlay.show { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.55); }
+      .main { margin-left: 0; padding: 19px 22px 60px; }
+      .mobile-menu { display: grid; }
+      .stats-grid, .nutrition-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .meal-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .split-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .exercise-card { grid-template-columns: minmax(180px,1fr) 80px 96px 34px; }
+      .exercise-visual { grid-column: 1 / -2; grid-row: 2; padding-left: 1px; }
+      .done-check { grid-column: 4; grid-row: 1; }
+      .guideline-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      html { scroll-padding-top: 82px; }
+      .main { padding: 13px 13px 55px; }
+      .topbar { margin-bottom: 15px; height: 42px; }
+      .breadcrumb { font-size: 10px; }
+      .print-btn { font-size: 0; padding: 0; width: 39px; height: 39px; justify-content: center; }
+      .print-btn span { font-size: 17px; }
+      .hero { display: block; padding: 25px 22px; border-radius: 22px; }
+      h1 { font-size: 34px; }
+      .hero-sub { font-size: 12px; margin-bottom: 20px; }
+      .hero-side { margin-top: 23px; }
+      .section { margin-top: 32px; }
+      .section-head { align-items: start; }
+      .section-title { font-size: 20px; }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; min-height: 116px; }
+      .stat-value { font-size: 19px; }
+      .split-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .split-card { min-height: 119px; padding: 14px; }
+      .split-name { margin-top: 20px; font-size: 12px; }
+      .workout-wrap { padding: 13px; border-radius: 19px; }
+      .day-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; margin-right: -3px; }
+      .day-tab { flex: 0 0 auto; }
+      .day-summary { align-items: start; padding: 14px; }
+      .day-summary h3 { font-size: 17px; }
+      .progress-wrap { min-width: 100px; }
+      .exercise-card { grid-template-columns: minmax(0,1fr) 62px 75px 25px; gap: 7px; padding: 11px 9px; }
+      .exercise-name { font-size: 11px; }
+      .exercise-meta { font-size: 9px; }
+      .metric-chip { min-height: 44px; }
+      .metric-chip b { font-size: 12px; }
+      .metric-chip span { font-size: 8px; }
+      .done-check { width: 19px; height: 19px; }
+      .exercise-visual { grid-column: 1 / -1; grid-row: 2; gap: 8px; }
+      .thumb { width: 43px; height: 39px; }
+      .visual-note, .visual-missing { font-size: 9px; }
+      .meal-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .meal-card { min-height: 220px; padding: 13px; }
+      .meal-name { font-size: 13px; }
+      .meal-items li { font-size: 10px; }
+      .nutrition-grid { gap: 9px; }
+      .macro-card { padding: 14px; }
+      .macro-value { font-size: 21px; }
+      .footer { flex-direction: column; }
+      .to-top { right: 14px; bottom: 14px; }
+    }
+    @media (max-width: 380px) {
+      .meal-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .hero-tags { gap: 6px; }
+      .hero-tag { font-size: 10px; padding: 7px 9px; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #111; --muted: #444; }
+      body { background: #fff !important; color: #111 !important; font-size: 10pt; }
+      .sidebar, .topbar, .to-top, .day-tabs, .done-check, .modal, .text-link, .top-actions { display: none !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: none; }
+      .hero, .stat-card, .split-card, .guideline, .workout-wrap, .exercise-card, .meal-card, .macro-card, .source-note { background: #fff !important; color: #111 !important; box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
+      .hero { min-height: auto; padding: 20px; }
+      .hero::before, .hero::after { display: none; }
+      .hero-sub, .section-desc, .stat-note, .meal-items li, .guideline p, .visual-note, .visual-missing, .footer, .source-note { color: #333 !important; }
+      h1, .goal-title, .section-title, .day-summary h3, .exercise-name, .meal-name, .macro-value { color: #111 !important; }
+      .day-panel { display: block !important; page-break-before: always; }
+      .day-panel:first-of-type { page-break-before: auto; }
+      .day-summary { background: #f3f8e9 !important; }
+      .metric-chip { background: #f2f2f2 !important; }
+      .metric-chip b, .split-day, .stat-value, .macro-value, .eyebrow, .section-kicker { color: #314b13 !important; }
+      .exercise-card { grid-template-columns: 1fr 70px 85px 180px; }
+      .exercise-visual { grid-column: auto; grid-row: auto; }
+      .meal-grid { grid-template-columns: repeat(3,1fr); }
+      .nutrition-grid { grid-template-columns: repeat(4,1fr); }
+      a { text-decoration: none; }
+      .footer { margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a href="#overview" class="brand" aria-label="My Fitness Journey home">
+        <span class="brand-mark">↗</span>
+        <span><span class="brand-name">PULSE / PLAN</span><span class="brand-sub">PERSONAL FITNESS SYSTEM</span></span>
+      </a>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span> Overview</a>
+        <a class="nav-link" href="#workout"><span class="nav-icon">◈</span> Workout plan</a>
+        <a class="nav-link" href="#diet"><span class="nav-icon">◉</span> Daily diet</a>
+        <a class="nav-link" href="#targets"><span class="nav-icon">▥</span> Nutrition targets</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <strong>Consistency over intensity.</strong>
+          <p>Follow your trainer's plan, focus on good form, and keep your sessions consistent.</p>
+        </div>
+        <div class="sidebar-foot">YOUR PLAN · 5 TRAINING DAYS</div>
+      </div>
+    </aside>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">Personal workspace <span aria-hidden="true">/</span> <b>Fitness dashboard</b></div>
+        <div class="top-actions">
+          <button class="icon-btn mobile-menu" id="menuButton" aria-label="Open navigation">☰</button>
+          <button class="print-btn" id="printButton" type="button"><span aria-hidden="true">⎙</span> Print plan</button>
+        </div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow">Your training starts here</div>
+          <h1>MY FITNESS<br><span>JOURNEY.</span></h1>
+          <p class="hero-sub">5-Day Weight Training &amp; Nutrition Plan</p>
+          <div class="hero-tags">
+            <span class="hero-tag"><b>↗</b> Weight gain goal</span>
+            <span class="hero-tag"><b>▦</b> 5 days / week</span>
+            <span class="hero-tag"><b>✦</b> Trainer-designed plan</span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="goal-top"><span>Your primary goal</span><span class="goal-icon">↗</span></div>
+          <div class="goal-title">Weight gain.</div>
+          <p class="goal-desc">A structured training split paired with daily nutrition targets.</p>
+          <div class="goal-divider"></div>
+          <div class="goal-bottom"><span>Weekly training schedule</span><strong>05 DAYS</strong></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="overviewStatsTitle">
+        <div class="section-head">
+          <div><div class="section-kicker">At a glance</div><h2 class="section-title" id="overviewStatsTitle">Your daily targets</h2><p class="section-desc">Trainer-provided nutrition ranges for your weight-gain goal.</p></div>
+          <a href="#targets" class="text-link">View nutrition details ↗</a>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Daily calories</span><span class="stat-icon">⚡</span></div><div class="stat-value">2,400–2,500</div><div class="stat-note">kcal / day</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Protein</span><span class="stat-icon">◈</span></div><div class="stat-value">110–130 g</div><div class="stat-note">Daily target range</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Carbohydrates</span><span class="stat-icon">⌁</span></div><div class="stat-value">300–350 g</div><div class="stat-note">Daily target range</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Fat</span><span class="stat-icon">◌</span></div><div class="stat-value">65–80 g</div><div class="stat-note">Daily target range</div></article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="splitTitle">
+        <div class="section-head"><div><div class="section-kicker">Weekly structure</div><h2 class="section-title" id="splitTitle">Your 5-day split</h2><p class="section-desc">Select a day to jump directly to its workout.</p></div></div>
+        <div class="split-grid">
+          <button class="split-card" data-day-jump="0"><span class="split-day">DAY 01</span><span class="split-icon">🦵</span><span class="split-name">Legs</span><span class="split-arrow">Open workout ↗</span></button>
+          <button class="split-card" data-day-jump="1"><span class="split-day">DAY 02</span><span class="split-icon">🏋️</span><span class="split-name">Chest &amp; Triceps</span><span class="split-arrow">Open workout ↗</span></button>
+          <button class="split-card" data-day-jump="2"><span class="split-day">DAY 03</span><span class="split-icon">↟</span><span class="split-name">Back &amp; Biceps</span><span class="split-arrow">Open workout ↗</span></button>
+          <button class="split-card" data-day-jump="3"><span class="split-day">DAY 04</span><span class="split-icon">✦</span><span class="split-name">Shoulders &amp; Core</span><span class="split-arrow">Open workout ↗</span></button>
+          <button class="split-card" data-day-jump="4"><span class="split-day">DAY 05</span><span class="split-icon">💪</span><span class="split-name">Lower Body &amp; Arms</span><span class="split-arrow">Open workout ↗</span></button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="guidelinesTitle">
+        <div class="section-head"><div><div class="section-kicker">Before you train</div><h2 class="section-title" id="guidelinesTitle">Workout guidelines</h2><p class="section-desc">Keep these trainer instructions in mind during every session.</p></div></div>
+        <div class="guideline-grid">
+          <article class="guideline"><span class="guideline-icon">⏱</span><div><strong>Heavy sets · 2–3 min rest</strong><p>Rest for 2–3 minutes between heavy sets.</p></div></article>
+          <article class="guideline"><span class="guideline-icon">◷</span><div><strong>Isolation sets · 60–90 sec</strong><p>Rest for 60–90 seconds between isolation sets.</p></div></article>
+          <article class="guideline"><span class="guideline-icon">↗</span><div><strong>Warm-up &amp; cool-down</strong><p>Both are mandatory. Do not skip either.</p></div></article>
+        </div>
+      </section>
+
+      <section class="section" id="workout" aria-labelledby="workoutTitle">
+        <div class="section-head"><div><div class="section-kicker">Your training schedule</div><h2 class="section-title" id="workoutTitle">5-day workout plan</h2><p class="section-desc">Mark each exercise complete as you finish it. Your checkmarks are saved on this device.</p></div></div>
+        <div class="workout-wrap">
+          <div class="day-tabs" role="tablist" aria-label="Workout days">
+            <button class="day-tab active" role="tab" aria-selected="true" data-day="0">Day 01 · Legs</button>
+            <button class="day-tab" role="tab" aria-selected="false" data-day="1">Day 02 · Chest</button>
+            <button class="day-tab" role="tab" aria-selected="false" data-day="2">Day 03 · Back</button>
+            <button class="day-tab" role="tab" aria-selected="false" data-day="3">Day 04 · Shoulders</button>
+            <button class="day-tab" role="tab" aria-selected="false" data-day="4">Day 05 · Lower + Arms</button>
+          </div>
+          <div id="workoutPanels"></div>
+        </div>
+        <div class="source-note">Exercise reference photos are shown only where a close and identifiable match is available. Where the trainer's equipment or movement is not specific enough, the page deliberately asks for confirmation instead of guessing. The reference library generally supplies two position photos per movement, not 3–4 independent images. Photo source: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a>. Its maintainer notes that image rights originate upstream and should be reviewed before public or commercial use.</div>
+      </section>
+
+      <section class="section" id="diet" aria-labelledby="dietTitle">
+        <div class="section-head"><div><div class="section-kicker">Fuel your progress</div><h2 class="section-title" id="dietTitle">Daily diet plan</h2><p class="section-desc">Five meals from your trainer's handwritten nutrition schedule.</p></div></div>
+        <div class="meal-grid">
+          <article class="meal-card"><div class="meal-top"><span class="meal-num">MEAL 01</span><span class="meal-emoji">🍳</span></div><h3 class="meal-name">Morning breakfast</h3><ul class="meal-items"><li>3 boiled eggs</li><li>2 medium potatoes</li><li>2 bananas</li></ul></article>
+          <article class="meal-card"><div class="meal-top"><span class="meal-num">MEAL 02</span><span class="meal-emoji">🥛</span></div><h3 class="meal-name">Mid-morning</h3><ul class="meal-items"><li>2 bananas</li><li>20 g peanuts</li><li>250 ml milk</li></ul></article>
+          <article class="meal-card"><div class="meal-top"><span class="meal-num">MEAL 03</span><span class="meal-emoji">🍗</span></div><h3 class="meal-name">Lunch</h3><ul class="meal-items"><li>Rice</li><li>Chicken</li><li>Salad</li><li>Curd</li></ul><div class="meal-note">Quantity not specified by trainer.</div></article>
+          <article class="meal-card"><div class="meal-top"><span class="meal-num">MEAL 04</span><span class="meal-emoji">🍌</span></div><h3 class="meal-name">Pre-workout</h3><ul class="meal-items"><li>2 bananas</li><li>2 dates</li><li>200 ml milk</li></ul><span class="meal-tag">⚡ Pre-workout</span></article>
+          <article class="meal-card"><div class="meal-top"><span class="meal-num">MEAL 05</span><span class="meal-emoji">🍚</span></div><h3 class="meal-name">Dinner</h3><ul class="meal-items"><li>Rice</li><li>Roti</li><li>Salad</li><li>Curd</li><li>2 bananas</li></ul><div class="meal-note">Quantity not specified by trainer.</div><span class="meal-tag">↗ Post-workout</span></article>
+        </div>
+      </section>
+
+      <section class="section" id="targets" aria-labelledby="targetsTitle">
+        <div class="section-head"><div><div class="section-kicker">Daily nutrition</div><h2 class="section-title" id="targetsTitle">Macronutrient targets</h2><p class="section-desc">These are target ranges from your trainer, not live intake or progress measurements.</p></div></div>
+        <div class="nutrition-grid">
+          <article class="macro-card"><div class="macro-top"><span>Calories</span><span class="macro-icon">⚡</span></div><div class="macro-value">2,400–2,500</div><div class="macro-unit">kcal per day</div><div class="macro-range"><span></span></div></article>
+          <article class="macro-card"><div class="macro-top"><span>Protein</span><span class="macro-icon">◈</span></div><div class="macro-value">110–130 g</div><div class="macro-unit">per day</div><div class="macro-range protein"><span></span></div></article>
+          <article class="macro-card"><div class="macro-top"><span>Carbohydrates</span><span class="macro-icon">⌁</span></div><div class="macro-value">300–350 g</div><div class="macro-unit">per day</div><div class="macro-range carbs"><span></span></div></article>
+          <article class="macro-card"><div class="macro-top"><span>Fat</span><span class="macro-icon">◌</span></div><div class="macro-value">65–80 g</div><div class="macro-unit">per day</div><div class="macro-range fat"><span></span></div></article>
+        </div>
+        <p class="nutrition-footnote">No fictional intake totals or completion percentages are displayed.</p>
+      </section>
+
+      <footer class="footer"><span><strong>MY FITNESS JOURNEY</strong> · Personal training dashboard</span><span>Plan details transcribed from trainer-provided notes.</span></footer>
+    </main>
+  </div>
+
+  <button class="to-top" id="toTop" aria-label="Scroll to top">↑</button>
+  <div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-label="Exercise demonstration image viewer">
+    <div class="modal-panel">
+      <div class="modal-head"><div><div class="modal-title" id="modalTitle">Exercise demonstration</div><div class="modal-counter" id="modalCounter"></div></div><button class="modal-close" id="modalClose" aria-label="Close image viewer">×</button></div>
+      <div class="modal-image-wrap"><img class="modal-image" id="modalImage" src="" alt="Exercise demonstration enlarged"></div>
+      <div class="modal-controls"><button id="modalPrev" type="button">← Previous</button><span class="modal-counter">Use ← / → keys · Esc to close</span><button id="modalNext" type="button">Next →</button></div>
+    </div>
+  </div>
+
+  <script>
+    // This plan is transcribed from the trainer's notebook. Sets, reps and quantities are kept as written.
+    const imageBase = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+    const imageLibrary = {
+      'Smith Machine Squat': { folder: 'Smith_Machine_Squat', note: 'Smith machine squat reference · start and squat positions.' },
+      'Leg Press': { folder: 'Leg_Press', note: 'Leg press reference · extended and lowered positions.' },
+      'Dumbbell Fly': { folder: 'Dumbbell_Flyes', note: 'Dumbbell fly reference · two exercise positions.' },
+      'Cable Crunch': { folder: 'Cable_Crunch', note: 'Cable crunch reference · kneeling cable setup and crunch position.' },
+      'Face Pull': { folder: 'Face_Pull', note: 'Face pull reference · cable and rope setup.' },
+      'Hammer Curl': { folder: 'Hammer_Curls', note: 'Hammer curl reference · neutral-grip dumbbell curl.' },
+      'Plank': { folder: 'Plank', frames: [1, 0], note: 'Plank reference · forearm plank position.' },
+      'Goblet Squat': { folder: 'Goblet_Squat', note: 'Goblet squat reference · standing and bottom positions.' }
+    };
+
+    const workouts = [
+      {
+        name: 'Legs', subtitle: 'Lower-body strength', icon: '🦵', exercises: [
+          ['Smith Machine Squat', 4, '8–10', 'Keep the bar path controlled and use the range of motion demonstrated by your trainer.'],
+          ['Leg Press', 4, '8–10', 'Keep your back supported by the pad and follow the foot placement shown by your trainer.'],
+          ['Dumbbell Lunges', 3, '50 meters', 'The notebook records a distance of 50 meters. Confirm whether your trainer expects walking lunges and how the distance is counted.'],
+          ['Leg Extension', 3, '12–15', 'Use the machine setup and knee alignment demonstrated by your trainer.'],
+          ['Leg Curl', 3, '12–15', 'The curl variation (lying, seated or standing) is not specified in the notebook.'],
+          ['Calf Raise', 4, '20', 'The equipment and calf-raise variation are not specified in the notebook.'],
+          ['Abductor & Adductor', 2, '15', 'Confirm the machine setup and whether 15 reps applies to each movement.']
+        ]
+      },
+      {
+        name: 'Chest & Triceps', subtitle: 'Chest pressing and triceps', icon: '🏋️', exercises: [
+          ['Incline Press', 4, '10–12', 'Bench angle and equipment (barbell, dumbbells or machine) are not specified.'],
+          ['Flat Press', 3, '10–12', 'Equipment is not specified in the notebook.'],
+          ['Decline Press', 3, '10–12', 'Equipment and bench setup are not specified in the notebook.'],
+          ['Pec Deck Fly', 3, '12–15', 'Use the pec-deck machine setup demonstrated by your trainer.'],
+          ['Dumbbell Fly', 2, '12–15', 'Keep a soft bend in the elbows and use a controlled range shown by your trainer.'],
+          ['Dumbbell Overhead Extension', 3, '12–15', 'Keep the upper arms steady and follow your trainer’s preferred one- or two-arm variation.'],
+          ['Rope Triceps Pushdown', 3, '10–12', 'Keep elbows close to your sides and control the return.'],
+          ['Straight Bar Pushdown', 3, '10–12', 'Keep elbows close to your sides and avoid swinging the torso.']
+        ]
+      },
+      {
+        name: 'Back & Biceps', subtitle: 'Back-machine work and arm curls', icon: '↟', exercises: [
+          ['Wide Grip', 3, '10–12', 'Trainer clarification: this is for the back machine. The exact movement is still to be confirmed.', 'confirm'],
+          ['Close Grip', 3, '10–12', 'Trainer clarification: this is for the back machine. The exact movement is still to be confirmed.', 'confirm'],
+          ['Wide Grip', 3, '10–12', 'Trainer clarification: this is for the back machine. The exact movement is still to be confirmed.', 'confirm'],
+          ['Close Grip', 3, '10–12', 'Trainer clarification: this is for the back machine. The exact movement is still to be confirmed.', 'confirm'],
+          ['Straight Arm Pulldown', 3, '12–15', 'Keep the arms long and follow the cable height and attachment shown by your trainer.'],
+          ['Preacher Machine Curl', 3, '12–15', 'Adjust the seat so the upper arms are supported by the preacher pad.'],
+          ['Hammer Curl', 3, '12–15', 'Use a neutral grip and avoid swinging the elbows forward.'],
+          ['Standing Dumbbell Curl', 4, '10–12', 'Keep the torso still and lower the dumbbells under control.']
+        ]
+      },
+      {
+        name: 'Shoulders & Core', subtitle: 'Shoulder work and core', icon: '✦', exercises: [
+          ['Shoulder Press', 3, '8–10', 'Equipment and seated/standing variation are not specified in the notebook.'],
+          ['Lateral Raise', 3, '12–15', 'The equipment variation is not specified in the notebook.'],
+          ['Reverse Pec Deck Fly', 3, '12–15', 'Use the reverse-fly machine setup demonstrated by your trainer.'],
+          ['Face Pull', 3, '10–12', 'Pull the rope toward face level while following the setup shown by your trainer.'],
+          ['Front Raise', 2, '10–12', 'The handwritten set count appears overwritten; 2 sets are shown here and flagged for confirmation.', 'confirm'],
+          ['Cable Crunch', 3, '15–18', 'Keep the movement focused on curling the torso rather than pulling with the arms.'],
+          ['Lying Hyperextension', 3, '12–15', 'The exact bench or floor variation is not specified; confirm the setup with your trainer.'],
+          ['Plank', 4, '40–60 sec', 'Keep the body aligned and breathe steadily while holding the position.'],
+          ['Cable Pull-through', 3, '12–15', 'Hinge at the hips and use the cable setup shown by your trainer.']
+        ]
+      },
+      {
+        name: 'Lower Body & Arms', subtitle: 'Lower-body accessories and arms', icon: '💪', exercises: [
+          ['Sumo Squat', 4, '8–10', 'The loading method (bodyweight, dumbbell or barbell) is not specified.'],
+          ['Goblet Squat', 3, '12–15', 'Hold the load close to the chest and keep the torso controlled.'],
+          ['Leg Curl', 3, '10–12', 'The curl variation (lying, seated or standing) is not specified.'],
+          ['Leg Extension', 3, '10–12', 'Use the machine setup and knee alignment demonstrated by your trainer.'],
+          ['Calf Raise', 3, '15–18', 'The equipment and calf-raise variation are not specified.'],
+          ['Single Arm Preacher Curl', 3, '12–15', 'Keep the upper arm supported on the preacher pad throughout the curl.'],
+          ['Machine Biceps Curl', 3, '12–15', 'Adjust the seat and arm pad to your machine before starting.'],
+          ['Single Arm Triceps Pushdown', 3, '10–12', 'Keep the elbow close to the torso and use the attachment selected by your trainer.'],
+          ['Rope Pushdown', 3, '10–12', 'Keep elbows close to your sides and control the return.']
+        ]
+      }
+    ];
+
+    const panels = document.getElementById('workoutPanels');
+    const dayTabs = [...document.querySelectorAll('.day-tab')];
+    const completionKey = 'pulse-plan-completion-v1';
+    let completed = {};
+    try { completed = JSON.parse(localStorage.getItem(completionKey) || '{}') || {}; } catch (e) { completed = {}; }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function galleryFor(name) {
+      const entry = imageLibrary[name];
+      if (!entry) return null;
+      const frames = entry.frames || [0, 1];
+      return frames.map(frame => ({ src: `${imageBase}${entry.folder}/${frame}.jpg`, alt: `${name} demonstration, image ${frame + 1}` }));
+    }
+    function renderPanels() {
+      panels.innerHTML = workouts.map((day, dayIndex) => {
+        const total = day.exercises.length;
+        const done = day.exercises.reduce((count, _, exerciseIndex) => count + (completed[`${dayIndex}-${exerciseIndex}`] ? 1 : 0), 0);
+        const cards = day.exercises.map((exercise, exerciseIndex) => {
+          const [name, sets, reps, cue, flag] = exercise;
+          const key = `${dayIndex}-${exerciseIndex}`;
+          const images = galleryFor(name);
+          let visual = '';
+          if (images) {
+            visual = `<div class="exercise-visual"><div class="thumbs">${images.map((image, imageIndex) => `<button class="thumb" type="button" data-gallery="${escapeHTML(name)}" data-image-index="${imageIndex}" aria-label="Open ${escapeHTML(name)} demonstration image ${imageIndex + 1}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" loading="lazy" onerror="this.closest('.thumb').hidden=true"></button>`).join('')}</div><div class="visual-note"><strong>REFERENCE PHOTOS</strong>${escapeHTML(imageLibrary[name].note)}</div></div>`;
+          } else {
+            const extra = flag === 'confirm' ? 'Trainer confirmation required.' : 'No verified visual match attached.';
+            visual = `<div class="exercise-visual"><div class="visual-missing"><b>ⓘ</b>${escapeHTML(extra)} ${escapeHTML(cue)}</div></div>`;
+          }
+          return `<article class="exercise-card ${completed[key] ? 'is-done' : ''}" data-exercise-card="${key}">
+            <div class="exercise-main"><h4 class="exercise-name">${escapeHTML(name)}</h4><div class="exercise-meta">${flag === 'confirm' ? '<span class="trainer-flag">CHECK WITH TRAINER</span>' : 'Trainer plan'}</div></div>
+            <div class="metric-chip"><b>${sets}</b><span>Sets</span></div>
+            <div class="metric-chip"><b>${escapeHTML(reps)}</b><span>${String(reps).includes('meter') ? 'Distance' : String(reps).includes('sec') ? 'Duration' : 'Reps'}</span></div>
+            ${visual}
+            <input class="done-check" type="checkbox" data-complete="${key}" aria-label="Mark ${escapeHTML(name)} completed" ${completed[key] ? 'checked' : ''}>
+          </article>`;
+        }).join('');
+        return `<section class="day-panel ${dayIndex === 0 ? 'active' : ''}" data-panel="${dayIndex}" role="tabpanel">
+          <div class="day-summary"><div><div class="day-number">DAY 0${dayIndex + 1} · ${escapeHTML(day.subtitle)}</div><h3>${escapeHTML(day.name)}</h3></div><div class="progress-wrap"><div><span class="progress-count" data-progress-count="${dayIndex}">${done}/${total}</span> <span class="progress-caption">completed</span></div><div class="progress-track"><div class="progress-fill" data-progress-fill="${dayIndex}" style="width:${(done/total)*100}%"></div></div></div></div>
+          <div class="exercise-list">${cards}</div>
+          <div class="workout-reminder"><span>✦</span> Don't forget your warm-up and cool-down!</div>
+        </section>`;
+      }).join('');
+      panels.querySelectorAll('[data-complete]').forEach(input => input.addEventListener('change', onCompletionChange));
+      panels.querySelectorAll('[data-gallery]').forEach(button => button.addEventListener('click', () => openGallery(button.dataset.gallery, Number(button.dataset.imageIndex))));
+    }
+    function saveCompletion() {
+      try { localStorage.setItem(completionKey, JSON.stringify(completed)); } catch (e) { /* Storage may be disabled; the UI still works for this session. */ }
+    }
+    function onCompletionChange(event) {
+      const key = event.currentTarget.dataset.complete;
+      completed[key] = event.currentTarget.checked;
+      const card = event.currentTarget.closest('.exercise-card');
+      card.classList.toggle('is-done', event.currentTarget.checked);
+      saveCompletion();
+      const dayIndex = Number(key.split('-')[0]);
+      updateProgress(dayIndex);
+    }
+    function updateProgress(dayIndex) {
+      const total = workouts[dayIndex].exercises.length;
+      const done = workouts[dayIndex].exercises.reduce((count, _, exerciseIndex) => count + (completed[`${dayIndex}-${exerciseIndex}`] ? 1 : 0), 0);
+      const count = document.querySelector(`[data-progress-count="${dayIndex}"]`);
+      const fill = document.querySelector(`[data-progress-fill="${dayIndex}"]`);
+      if (count) count.textContent = `${done}/${total}`;
+      if (fill) fill.style.width = `${(done/total)*100}%`;
+    }
+    function selectDay(index) {
+      dayTabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.querySelectorAll('.day-panel').forEach((panel, panelIndex) => panel.classList.toggle('active', panelIndex === index));
+    }
+    dayTabs.forEach((tab, index) => tab.addEventListener('click', () => selectDay(index)));
+    document.querySelectorAll('[data-day-jump]').forEach(button => button.addEventListener('click', () => {
+      selectDay(Number(button.dataset.dayJump));
+      document.getElementById('workout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    renderPanels();
+
+    // Accessible lightbox: thumbnail click, arrow keys, Escape, and previous/next buttons.
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalCounter = document.getElementById('modalCounter');
+    let activeGallery = [];
+    let activeGalleryIndex = 0;
+    let activeGalleryName = '';
+    function openGallery(name, index) {
+      activeGalleryName = name;
+      activeGallery = galleryFor(name) || [];
+      activeGalleryIndex = Math.max(0, Math.min(index, activeGallery.length - 1));
+      updateModal();
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('modalClose').focus();
+    }
+    function updateModal() {
+      const item = activeGallery[activeGalleryIndex];
+      if (!item) return;
+      modalImage.src = item.src;
+      modalImage.alt = item.alt;
+      modalTitle.textContent = activeGalleryName;
+      modalCounter.textContent = `Image ${activeGalleryIndex + 1} of ${activeGallery.length}`;
+      document.getElementById('modalPrev').disabled = activeGallery.length < 2;
+      document.getElementById('modalNext').disabled = activeGallery.length < 2;
+    }
+    function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+    function moveModal(direction) {
+      if (!activeGallery.length) return;
+      activeGalleryIndex = (activeGalleryIndex + direction + activeGallery.length) % activeGallery.length;
+      updateModal();
+    }
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalPrev').addEventListener('click', () => moveModal(-1));
+    document.getElementById('modalNext').addEventListener('click', () => moveModal(1));
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => {
+      if (!modal.classList.contains('open')) return;
+      if (event.key === 'Escape') closeModal();
+      if (event.key === 'ArrowLeft') moveModal(-1);
+      if (event.key === 'ArrowRight') moveModal(1);
+    });
+
+    document.getElementById('printButton').addEventListener('click', () => window.print());
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => toTop.classList.toggle('show', window.scrollY > 480), { passive: true });
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobileOverlay');
+    function closeNav() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+    document.getElementById('menuButton').addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('show'); });
+    overlay.addEventListener('click', closeNav);
+    document.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
+      document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'));
+      link.classList.add('active');
+      closeNav();
+    }));
+    const navObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    ['overview','workout','diet','targets'].forEach(id => { const el = document.getElementById(id); if (el) navObserver.observe(el); });
+  </script>
+</body>
+</html>
